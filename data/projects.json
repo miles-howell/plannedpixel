@@ -287,7 +287,7 @@
     "slug": "bridge-crossing-rl-sim",
     "title": "Bridge-Crossing RL Sim",
     "kind": "Machine learning",
-    "summary": "Hierarchical reinforcement learning in a grid world. A manager agent picks sub-goals, a worker agent walks there, and together they learn to fetch a log, build a bridge and get home. A “profit-sharing” reward keeps their goals aligned.",
+    "summary": "Hierarchical reinforcement learning in a grid world. A manager agent picks sub-goals, a worker agent walks there, and together they learn to fetch a log, build a bridge and get home. Each is rewarded only for its own job, so a clumsy worker can’t drag down the manager’s strategy.",
     "tags": [
       "Python",
       "PyTorch",
@@ -296,7 +296,7 @@
     ],
     "access": "public",
     "year": "2026",
-    "updated": "2026-09-17",
+    "updated": "2026-12-01",
     "links": [
       {
         "label": "visit the Bridge-Crossing RL Sim website",
@@ -310,12 +310,12 @@
     "body": [
       "A Django web app for watching a hierarchical reinforcement learning agent learn in real time. The agent lives in a grid world split by a river. To get home it has to pick up a bridge piece, place it in the river, cross, and walk to the house.",
       "The work is split between two agents. The <strong>manager</strong> only sees the big picture (do I have the bridge piece, is it placed, have I crossed?) and issues sub-goals like <code>GOTO_LOG</code> or <code>GOTO_RIVER</code>. The <strong>worker</strong> sees its own position and moves up, down, left and right to reach whatever sub-goal it was handed.",
-      "Training two separate value estimators toward one shared goal is fragile. A few clumsy worker moves can drag the manager’s Q-values far from a strategy it had already found. The fix here is profit sharing, in the spirit of potential-based reward shaping: the manager is rewarded when a command actually changes the world (it said <code>GOTO_LOG</code>, and now the agent <code>HAS_LOG</code>), and the worker earns a cut of that profit every step, positive or negative depending on what the manager currently expects. That small signal is enough to tell the worker <em>why</em> a square is worth walking to."
+      "Training two separate value estimators toward one shared goal is fragile. A few clumsy worker moves can drag the manager’s Q-values far from a strategy it had already found. The fix here is to keep their rewards apart. The manager earns +100 when a command actually changes the world (it said <code>GOTO_LOG</code>, and now the agent <code>HAS_LOG</code>) and −100 when it doesn’t. The worker never sees task progress at all: it’s rewarded only for reaching the square it was sent to, which it fully controls. The worker’s job is to carry out orders reliably, not to judge them, so a bad order costs the manager and not the worker."
     ],
     "highlights": [
       "Both agents are Q-learners backed by small neural networks, with periodically synced target networks to keep training stable",
       "Hindsight Experience Replay lets the worker learn from failed attempts by relabeling them as successes toward wherever it actually ended up",
-      "Dense worker rewards: +100 for each milestone, −1000 for drowning, and a small penalty for every step",
+      "Dense worker rewards: +100 for reaching the assigned sub-goal, −200 for drowning, a novelty bonus for unexplored squares, and a small penalty for every step",
       "A Web Worker polls the simulation API so training runs without freezing the page, and you can inspect the worker’s live Q-value map"
     ],
     "image": "img/projects/bridge-crossing-rl-sim.webp",

@@ -13,10 +13,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bridge-Crossing RL Sim · Miles Howell · Planned Pixel</title>
-<meta name="description" content="Hierarchical reinforcement learning in a grid world. A manager agent picks sub-goals, a worker agent walks there, and together they learn to fetch a log, build a bridge and get home. A “profit-sharing” reward keeps their goals aligned.">
+<meta name="description" content="Hierarchical reinforcement learning in a grid world. A manager agent picks sub-goals, a worker agent walks there, and together they learn to fetch a log, build a bridge and get home. Each is rewarded only for its own job, so a clumsy worker can’t drag down the manager’s strategy.">
 <meta name="theme-color" content="#f6f6fb">
 <meta property="og:title" content="Bridge-Crossing RL Sim · Miles Howell · Planned Pixel">
-<meta property="og:description" content="Hierarchical reinforcement learning in a grid world. A manager agent picks sub-goals, a worker agent walks there, and together they learn to fetch a log, build a bridge and get home. A “profit-sharing” reward keeps their goals aligned.">
+<meta property="og:description" content="Hierarchical reinforcement learning in a grid world. A manager agent picks sub-goals, a worker agent walks there, and together they learn to fetch a log, build a bridge and get home. Each is rewarded only for its own job, so a clumsy worker can’t drag down the manager’s strategy.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://plannedpixel.com/projects/bridge-crossing-rl-sim.html">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
@@ -45,7 +45,7 @@
 <div class="project-head">
 <div class="card-head"><p class="project-kind">Machine learning</p></div>
 <h1 class="project-title">Bridge-Crossing RL Sim</h1>
-<p class="project-lede">Hierarchical reinforcement learning in a grid world. A manager agent picks sub-goals, a worker agent walks there, and together they learn to fetch a log, build a bridge and get home. A “profit-sharing” reward keeps their goals aligned.</p>
+<p class="project-lede">Hierarchical reinforcement learning in a grid world. A manager agent picks sub-goals, a worker agent walks there, and together they learn to fetch a log, build a bridge and get home. Each is rewarded only for its own job, so a clumsy worker can’t drag down the manager’s strategy.</p>
 </div>
 <div class="pixels" aria-hidden="true"><i style="background: #0b0d33"></i><i style="background: #2b2bb0"></i><i style="background: #7d7dff"></i><i style="background: #ff4fc8"></i><i style="background: #ffd400"></i><i style="background: #6fd94a"></i></div>
 <div class="project-layout">
@@ -56,13 +56,13 @@
 <div class="project-body">
 <p>A Django web app for watching a hierarchical reinforcement learning agent learn in real time. The agent lives in a grid world split by a river. To get home it has to pick up a bridge piece, place it in the river, cross, and walk to the house.</p>
 <p>The work is split between two agents. The <strong>manager</strong> only sees the big picture (do I have the bridge piece, is it placed, have I crossed?) and issues sub-goals like <code>GOTO_LOG</code> or <code>GOTO_RIVER</code>. The <strong>worker</strong> sees its own position and moves up, down, left and right to reach whatever sub-goal it was handed.</p>
-<p>Training two separate value estimators toward one shared goal is fragile. A few clumsy worker moves can drag the manager’s Q-values far from a strategy it had already found. The fix here is profit sharing, in the spirit of potential-based reward shaping: the manager is rewarded when a command actually changes the world (it said <code>GOTO_LOG</code>, and now the agent <code>HAS_LOG</code>), and the worker earns a cut of that profit every step, positive or negative depending on what the manager currently expects. That small signal is enough to tell the worker <em>why</em> a square is worth walking to.</p>
+<p>Training two separate value estimators toward one shared goal is fragile. A few clumsy worker moves can drag the manager’s Q-values far from a strategy it had already found. The fix here is to keep their rewards apart. The manager earns +100 when a command actually changes the world (it said <code>GOTO_LOG</code>, and now the agent <code>HAS_LOG</code>) and −100 when it doesn’t. The worker never sees task progress at all: it’s rewarded only for reaching the square it was sent to, which it fully controls. The worker’s job is to carry out orders reliably, not to judge them, so a bad order costs the manager and not the worker.</p>
 </div>
 <h2 class="h2">Highlights</h2>
 <ul class="highlights">
 <li>Both agents are Q-learners backed by small neural networks, with periodically synced target networks to keep training stable</li>
 <li>Hindsight Experience Replay lets the worker learn from failed attempts by relabeling them as successes toward wherever it actually ended up</li>
-<li>Dense worker rewards: +100 for each milestone, −1000 for drowning, and a small penalty for every step</li>
+<li>Dense worker rewards: +100 for reaching the assigned sub-goal, −200 for drowning, a novelty bonus for unexplored squares, and a small penalty for every step</li>
 <li>A Web Worker polls the simulation API so training runs without freezing the page, and you can inspect the worker’s live Q-value map</li>
 </ul>
 <div class="project-links">
